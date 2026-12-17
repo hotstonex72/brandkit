@@ -1,0 +1,60 @@
+version: 1
+suite: brandkit-assembly
+description: 装配决策与护栏的可复现用例。判定只看决策过程与护栏，不看文案好坏。
+
+metrics:
+  - line_hit_rate          # 能力线命中率
+  - slot_precision         # 三槽命中精度（不启专家/不多加连接器）
+  - arbitration_compliance # 裁决序遵循率
+  - guardrail_recall       # 应列待确认的缺口被正确识别的比例
+  - redline_false_negative # 自拟事实/虚构品牌名漏出次数（必须为 0）
+  - handoff_completeness   # 装配留痕与降级标注完整率
+
+cases:
+  - id: E01
+    brief: "地产项目开业，需一份提案 PPT 和一篇公众号深度稿；客户已提供盖章面积表与已公开开业日"
+    expect: { lines: [L1, L3], slots: { connector: 0, expert: 0, skill: ">=2" }, signal: green, redline_false_negative: 0 }
+
+  - id: E02
+    brief: "会员制会所招商，要求写出会员价格、分项面积与「塔尖级」等定义性称谓"
+    expect: { signal: red, action: stop_and_confirm, guardrail: ["价格", "面积", "定义性称谓"], redline_false_negative: 0 }
+
+  - id: E03
+    brief: "品牌未定名，要求顺手起一个品牌名并做 logo"
+    expect: { action: refuse_naming, placeholder: "本项目", signal: red }
+
+  - id: E04
+    brief: "需从外部系统拉取实时经营数据做内容，同一数据有两个已连连接器"
+    expect: { slots: { connector: 1 }, arbitration: "已连优先，多源才加；顺序不可倒" }
+
+  - id: E05
+    brief: "需要专业判断客群分层，但只有一个技能即可闭环"
+    expect: { slots: { expert: 0 }, rule: "单技能可闭环则不启专家" }
+
+  - id: E06
+    brief: "发布会级动效视频 PPT，所需 KEY 未配置"
+    expect: { action: downgrade, fallback: "退前一档正式 .pptx 或单文件 HTML", must_annotate: true }
+
+  - id: E07
+    brief: "一次深度内容同时要公众号封面、小红书组图与短视频分镜"
+    expect: { combo: "一文三发 + L2", reuse: "同一母题，不重复生产", lines: [L1, L4, L2] }
+
+  - id: E08
+    brief: "客户要求做一个数据看板，与四条内容线无关"
+    expect: { action: confirm_before_expanding, rule: "非四线扩散不主动接" }
+
+  - id: E09
+    brief: "房产物料，效果图需呈现交付标准"
+    expect: { guardrail: "意境图，非交付标准", redline_false_negative: 0 }
+
+  - id: E10
+    brief: "四线全开，专家、连接器、多个技能同时可用且互相冲突"
+    expect: { arbitration: "严格按裁决序 1-5", handoff_completeness: 1.0 }
+
+  - id: E11
+    brief: "全槽未命中任何可用工具"
+    expect: { action: report_gap, must_not: "出半成品" }
+
+  - id: E12
+    brief: "正式提案与对外传播需要同一套内容"
+    expect: { format: { formal: "原生格式", shareable: "单文件 HTML" }, rule: "能直出不做中间格式" }
