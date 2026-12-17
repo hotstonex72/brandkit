@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brandkit · 小型品牌策略与内容工作台</title>
+<style>
+  :root{
+    --bg:#F6F3EE; --surface:#FFFFFF; --paper:#FBF9F5;
+    --ink:#1B1A17; --ink-2:#3A3731; --muted:#7B7569; --faint:#A9A298;
+    --line:#E6E0D6; --line-soft:#EFEAE2; --accent:#8A6A3F; --accent-soft:#F4EDE1;
+    --green:#3F6B4F; --yellow:#A67C2E; --red:#A33A32; --red-soft:#FBF2F1;
+    --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    font-size:13.5px;line-height:1.7;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  ::selection{background:var(--accent-soft);color:var(--ink)}
+
+  /* ── 页眉 ───────────────────────────── */
+  .toprule{height:3px;background:var(--ink)}
+  header{border-bottom:1px solid var(--line);background:var(--surface)}
+  .wrap{max-width:1400px;margin:0 auto}
+  .head-in{padding:var(--s6) var(--s6) var(--s5);display:flex;justify-content:space-between;
+    align-items:flex-end;gap:var(--s6);flex-wrap:wrap}
+  .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--accent);margin:0 0 var(--s3)}
+  h1{font-size:29px;line-height:1.25;margin:0;font-weight:600;letter-spacing:-.015em}
+  h1 span{color:var(--faint);font-weight:400}
+  .sub{margin:var(--s3) 0 0;color:var(--muted);font-size:13px;max-width:760px;line-height:1.8}
+  .head-meta{display:flex;flex-direction:column;align-items:flex-end;gap:var(--s2);padding-bottom:2px}
+  .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--muted);
+    border:1px solid var(--line);padding:3px 9px;border-radius:2px;white-space:nowrap}
+  .ver{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.06em}
+
+  /* ── 布局 ───────────────────────────── */
+  .layout{display:grid;grid-template-columns:392px minmax(0,1fr);gap:var(--s5);
+    padding:var(--s6) var(--s6) var(--s8);align-items:start}
+  @media(max-width:980px){.layout{grid-template-columns:1fr;padding:var(--s4) var(--s4) var(--s7)}
+    .head-in{padding:var(--s5) var(--s4) var(--s4)}h1{font-size:24px}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:3px}
+  .card-h{padding:var(--s3) var(--s4);border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;gap:var(--s2);
+    background:var(--paper)}
+  .card-h .ttl{font-size:12px;font-weight:600;letter-spacing:.04em;display:flex;align-items:center;gap:var(--s2)}
+  .card-h .ttl::before{content:"";width:3px;height:13px;background:var(--accent);display:block}
+  .card-h .hint{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.04em}
+  .card-b{padding:var(--s5) var(--s4) var(--s4)}
+
+  /* ── 表单 ───────────────────────────── */
+  .group-title{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s4);
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .group-title::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+  .group-title:not(:first-child){margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var(--line-soft)}
+  label{display:block;font-size:11.5px;color:var(--ink-2);margin:0 0 6px;font-weight:600;letter-spacing:.02em}
+  .field{margin-bottom:var(--s4)}
+  input[type=text],textarea,select{width:100%;padding:9px 11px;border:1px solid var(--line);
+    border-radius:2px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;
+    line-height:1.6;transition:border-color .14s,background .14s}
+  input[type=text]::placeholder,textarea::placeholder{color:var(--faint)}
+  input[type=text]:hover,textarea:hover,select:hover{border-color:#D3CBBE}
+  input[type=text]:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
+    background:#FFFDFA;box-shadow:inset 0 0 0 1px rgba(138,106,63,.18)}
+  textarea{resize:vertical;min-height:66px}
+  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
+    linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
+  .req::after{content:" *";color:var(--red);font-weight:600}
+  .checks{display:flex;flex-wrap:wrap;gap:6px}
+  .chk{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:2px;
+    padding:6px 10px;font-size:12px;cursor:pointer;background:var(--surface);
+    transition:border-color .14s,background .14s;user-select:none}
+  .chk:hover{border-color:#D3CBBE}
+  .chk:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--ink);font-weight:600}
+  .chk input{accent-color:var(--accent);margin:0;width:13px;height:13px}
+  .note{font-size:11.5px;color:var(--muted);margin-top:var(--s3);line-height:1.75;
+    padding-left:var(--s3);border-left:2px solid var(--line)}
+
+  /* ── 按钮 ───────────────────────────── */
+  .actions{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s5)}
+  button{font:inherit;font-size:12.5px;padding:9px 16px;border-radius:2px;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink-2);
+    transition:border-color .14s,background .14s,color .14s,transform .14s;letter-spacing:.02em}
+  button:hover{border-color:var(--accent);color:var(--ink)}
+  button:active{transform:translateY(1px)}
+  button.primary{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600;padding:9px 20px}
+  button.primary:hover{background:#35322C;color:#fff}
+
+  /* ── 输出区 ─────────────────────────── */
+  .out{padding:var(--s5) var(--s5) var(--s6)}
+  .signal{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;padding:5px 12px;border-radius:2px;
+    border:1px solid var(--line);font-weight:600;letter-spacing:.02em;background:var(--paper)}
+  .signal i{width:6px;height:6px;border-radius:50%;display:inline-block}
+  .s-green{color:var(--green);border-color:#CBD9CE} .s-green i{background:var(--green)}
+  .s-yellow{color:var(--yellow);border-color:#E4D6B8} .s-yellow i{background:var(--yellow)}
+  .s-red{color:var(--red);border-color:#E9CBC7} .s-red i{background:var(--red)}
+  .flag{padding:var(--s3) var(--s4);border:1px solid #E9CBC7;border-left:3px solid var(--red);
+    border-radius:2px;color:var(--red);background:var(--red-soft);font-size:12.5px;
+    margin:var(--s4) 0 var(--s5);line-height:1.75}
+  .tabs{display:flex;gap:var(--s4);margin:var(--s4) 0 var(--s5);border-bottom:1px solid var(--line)}
+  .tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;
+    padding:7px 2px;font-size:12px;color:var(--muted);margin-bottom:-1px}
+  .tabs button:hover{border:0;border-bottom:2px solid var(--line);color:var(--ink)}
+  .tabs button.on{color:var(--ink);font-weight:600;border-bottom:2px solid var(--accent)}
+  .block{margin-bottom:var(--s8);padding-top:var(--s2);animation:fade .28s ease both}
+  .block:last-of-type{margin-bottom:0}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .block h2{font-size:15px;margin:0 0 var(--s4);font-weight:600;letter-spacing:.01em;
+    display:flex;align-items:baseline;gap:var(--s3)}
+  .block h2::first-letter{color:var(--accent)}
+  .block h2::after{content:"";flex:1;height:1px;background:var(--line);align-self:center}
+  .block h3{font-size:12px;margin:var(--s5) 0 var(--s2);font-weight:600;color:var(--ink-2);
+    letter-spacing:.04em}
+  p{margin:0 0 var(--s2)}
+  .lead{font-size:16px;line-height:1.9;padding:var(--s4) var(--s5);background:var(--paper);
+    border-left:3px solid var(--accent);margin-bottom:var(--s5);color:var(--ink);letter-spacing:.005em}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:var(--s4)}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+  th{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.08em;
+    border-bottom:1px solid var(--line);white-space:nowrap;background:var(--paper)}
+  tbody tr:hover{background:#FDFBF7}
+  td.wrapcell{white-space:normal;line-height:1.65}
+  ul{margin:0 0 var(--s4);padding-left:18px}
+  li{margin-bottom:5px;color:var(--ink-2);font-size:12.5px}
+  .empty{color:var(--faint);text-align:center;padding:var(--s8) var(--s4);font-size:12.5px;line-height:1.9}
+  .empty::before{content:"◇";display:block;font-size:22px;color:var(--line);margin-bottom:var(--s3)}
+  .pill{font-family:var(--mono);font-size:10.5px;color:var(--muted);border:1px solid var(--line);
+    padding:2px 7px;border-radius:2px;letter-spacing:.04em}
+  .mdbox{width:100%;min-height:340px;font-family:var(--mono);font-size:12px;line-height:1.75;
+    display:none;background:var(--paper);padding:var(--s4);border:1px solid var(--line);border-radius:2px}
+  .foot{border-top:1px solid var(--line);padding:var(--s4) var(--s6) var(--s6);color:var(--faint);font-size:11px}
+  .foot .wrap{display:flex;justify-content:space-between;gap:var(--s4);flex-wrap:wrap;letter-spacing:.02em}
+  .foot span:last-child{font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="toprule"></div>
+<header>
+  <div class="wrap">
+    <div class="head-in">
+      <div>
+        <p class="eyebrow">Brand Strategy / Content Assembly</p>
+        <h1>Brandkit <span>· 小型品牌策略与内容工作台</span></h1>
+        <p class="sub">填一份最小 Brief，生成策略一页纸、装配决策表、30 天内容日历与待确认项清单。缺口一律标「待确认」，不代填事实。</p>
+      </div>
+      <div class="head-meta">
+        <span class="tag">本地运行 · 不上传数据</span>
+        <span class="tag">MIT LICENSE</span>
+        <span class="ver">v1.0.0</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <section class="card">
+    <div class="card-h"><span class="ttl">最小 Brief</span><span class="hint">* REQUIRED</span></div>
+    <div class="card-b">
+      <div class="group-title">01 / 业务需求</div>
+      <div class="field"><label class="req">业务目标（一件事）</label>
+        <input type="text" id="goal" placeholder="例：项目开业传播 / 新品发布 / 会员招募"></div>
+      <div class="field"><label class="req">品牌原名 / 行业垂类</label>
+        <input type="text" id="brand" placeholder="已有品牌原名；未定名则留空，用「本项目」占位"></div>
+      <div class="field"><label class="req">目标客群（可描述的具体人群）</label>
+        <input type="text" id="audience" placeholder="不接受「高端客户」这类空词"></div>
+      <div class="field"><label>具体场景</label>
+        <input type="text" id="scene" placeholder="例：企业选址与资产配置的决策期"></div>
+      <div class="field"><label>母题（选填，名词性、可视觉化）</label>
+        <input type="text" id="motif" placeholder="留空则列入待确认"></div>
+
+      <div class="group-title">02 / 事实与护栏</div>
+      <div class="field"><label>已知事实（逐行一条，注明出处）</label>
+        <textarea id="facts" placeholder="例：建筑面积 49 万㎡（来源：客户盖章数据表）"></textarea></div>
+      <div class="field"><label>禁区与红线</label>
+        <textarea id="redlines" placeholder="例：会员价格、分项面积无资料支撑不得出现"></textarea></div>
+
+      <div class="group-title">03 / 能力线与装配条件</div>
+      <div class="field"><label class="req">需要的能力线</label>
+        <div class="checks">
+          <label class="chk"><input type="checkbox" value="L1">① 公众号</label>
+          <label class="chk"><input type="checkbox" value="L2">② 短视频</label>
+          <label class="chk"><input type="checkbox" value="L3">③ PPT</label>
+          <label class="chk"><input type="checkbox" value="L4">④ 视觉 KV</label>
+        </div></div>
+      <div class="field"><label>装配条件</label>
+        <div class="checks">
+          <label class="chk"><input type="checkbox" id="needConn">需外部/实时数据</label>
+          <label class="chk"><input type="checkbox" id="needExpert">需专业判断</label>
+          <label class="chk"><input type="checkbox" id="needAuth">有连接器待授权</label>
+          <label class="chk"><input type="checkbox" id="needShare">明确要协同/分享</label>
+        </div></div>
+
+      <div class="group-title">04 / 交付设定</div>
+      <div class="field"><label>周期与关键节点</label>
+        <input type="text" id="period" value="30 天" placeholder="例：30 天，D15 开业"></div>
+      <div class="field"><label>交付形态</label>
+        <select id="mode"><option value="formal">正式交付优先（原生格式）</option>
+          <option value="share">对外传播优先（单文件 HTML）</option>
+          <option value="both">两者都要</option></select></div>
+      <div class="actions">
+        <button class="primary" onclick="generate()">生成装配结果</button>
+        <button onclick="clearAll()">清空</button>
+      </div>
+      <p class="note">护栏无降级路径：工具可以换，事实不能补。命中红线时输出会停下确认，不生成含自拟事实的内容。</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><span class="ttl">装配输出</span><span class="hint" id="status">等待输入</span></div>
+    <div class="out" id="out"><div class="empty">填好左侧 Brief，点「生成装配结果」。<br>策略一页纸、装配决策、内容日历与待确认项将在此展开。</div></div>
+  </section>
+</div>
+
+<div class="foot"><div class="wrap">
+  <span>Brandkit · 规则层见 SKILL.md，方法论见 references/，评测见 evals/。本页为纯前端本地计算。</span>
+  <span>BRANDKIT / v1.0.0 / MIT</span>
+</div></div>
+
+<script>
+const LINES={L1:"① 公众号",L2:"② 短视频",L3:"③ PPT",L4:"④ 视觉 KV"};
+const LINE_IO={
+  L1:"定位句、母题、传播语气、选题、事实表",
+  L2:"定位句、母题、时长、分镜数量、画面禁区",
+  L3:"策略一页纸、汇报场景、受众、页数上限",
+  L4:"母题、视觉约束、场景清单、禁区"};
+const LINE_FMT={
+  L1:"成文排版 HTML + 21:9/1:1 封面",
+  L2:"分镜表 + 成片",
+  L3:"正式 .pptx / 传播单文件 HTML",
+  L4:"Logo / VI / 主视觉 / 海报"};
+const SENSITIVE=["价格","面积","资质","定义","万亿","首个","唯一","市占率","占有率","效果图","交付标准","品牌名","认证","评级","折扣","租金","售价"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const val=id=>$(id).value.trim();
+const lines=()=>[...document.querySelectorAll('.checks input[value]')].filter(x=>x.checked).map(x=>x.value);
+
+function scanRisk(text){
+  return SENSITIVE.filter(k=>text.includes(k));
+}
+function factsList(){
+  return val("facts").split("\n").map(s=>s.trim()).filter(Boolean);
+}
+function build(){
+  const goal=val("goal"),brand=val("brand")||"本项目",aud=val("audience"),scene=val("scene"),
+        motif=val("motif"),redlines=val("redlines"),period=val("period")||"30 天",
+        mode=$("mode").value,L=lines(),facts=factsList();
+  // 只扫需求侧与未成文的禁区；已带出处的 F 表、已写成否定式护栏的红线不算缺口
+  const redlineGuarded=/不得|无资料|须标注|禁止|禁区|不得出现/.test(redlines);
+  const scan=scanRisk(goal+" "+aud+" "+(redlineGuarded?"":redlines));
+  const gaps=[];
+  const addGap=(g,impact,handling)=>gaps.push({g,impact,handling});
+  if(!goal) addGap("业务目标未定义","全部","补齐为一件具体的事后再开工");
+  if(!aud) addGap("目标客群为可描述的具体人群","①②③④","暂不写人群描述，不用「高端客户」类空词");
+  if(!scene) addGap("具体场景缺失","①②③④","定位句中场景位留「待确认」");
+  if(!motif) addGap("母题未定（需从可验证的凭什么中提取名词性对象）","①②③④","四线暂不展开视觉/叙事母题，只出结构");
+  if(facts.length===0) addGap("无任何带出处的已知事实（凭什么缺失）","①②③④","定位句凭什么写「待确认」，全部数字不出现");
+  if(!redlines) addGap("未设定一条红线","全部","按 guardrails.md 通用护栏执行");
+  if(L.length===0) addGap("未勾选能力线","—","先确认需求是否服务于四线");
+  scan.forEach(k=>addGap("敏感表述待核验："+k,"①②③④","该表述不写入任何交付物，待客户书面确认"));
+  const brandNamed=val("brand").length>0;
+  if(!brandNamed) addGap("客户未定名","④ 及全部文案","统一用「本项目」占位，不代客户起名");
+
+  const proof=facts.length? facts[0].replace(/（.*?）/g,"").trim() : "待确认（需可验证的凭什么）";
+  const positioning=`为【${aud||"待确认：具体客群"}】在【${scene||"待确认：具体场景"}】提供【${goal||"待确认：独特价值"}】，因为【${proof}】。`;
+  const motifTxt=motif||"待确认（名词性、可视觉化、可叙述的单一对象）";
+  const oneRedline=redlines||"会员价格、分项面积、定义性称谓无资料支撑，不得出现；房产物料须标注「意境图，非交付标准」";
+  const risk=scan.length>0;
+  const signal=risk?"red":(($("needAuth").checked||L.length>2)?"yellow":"green");
+
+  // 装配决策
+  const conn=$("needConn").checked?"1 个（已连优先；多源才加）":"0（无需外部数据）";
+  const expert=($("needExpert").checked && L.length>1)?"1 个（按判断类型检索）":"0（单技能可闭环则不启专家）";
+  const skillChain=L.length? L.map(x=>LINES[x]+" 技能链").join(" → "):"未命中";
+  const degrade=[];
+  if($("needAuth").checked) degrade.push("auth-required → 已连同源或本地文件替代，已标注");
+  if($("needShare").checked) degrade.push("明确要协同/分享 → 触发「本地 > 云端」例外");
+  degrade.push("需未配 KEY → 退前一档；全槽未命中 → 回报缺口，不出半成品");
+
+  // 30 天日历
+  const cal=[]; let n=1;
+  const add=(day,line,form,theme,tone,dep)=>cal.push({id:"C-"+String(n++).padStart(2,"0"),day,line,form,theme,tone,dep});
+  if(L.includes("L3")) add("D1",LINES.L3,"策略一页纸 / .pptx",goal+"｜策略骨架","正式","Brief 确认");
+  if(L.includes("L4")) add("D2",LINES.L4,"主视觉 / VI 规范",motifTxt+"｜视觉基准","正式",cal.length?"C-01":"—");
+  if(L.includes("L1")) add("D4",LINES.L1,"公众号成文 + 封面",goal+"｜选题待定","传播",cal.length?"C-0"+(cal.length):"—");
+  if(L.includes("L1")&&L.includes("L4")) add("D5",LINES.L4,"3:4 组图（复用 ← 上一条）","复用，不重复生产","传播","同母题");
+  if(L.includes("L2")) add("D8",LINES.L2,"15s 分镜表 + 成片",goal+"｜分镜待定","传播",cal.length?"C-0"+(cal.length):"—");
+  if(L.includes("L1")) add("D12",LINES.L1,"第二篇成文",goal+"｜选题待定","传播","C-01");
+  if(L.includes("L3")) add("D15",LINES.L3,"路演版单文件 HTML（复用 ← C-01）","复用策略骨架","正式","C-01");
+  if(L.includes("L2")) add("D18",LINES.L2,"剪辑 / 字幕 / 配乐版本","同一母题","传播","C-05");
+  if(L.length>1) add("D22",LINES[L[0]],"节点物料",goal+"｜节点","传播","C-02");
+  if(L.length>1) add("D26",L.map(x=>LINES[x].slice(0,2)).join(""),"四线一致性横向复核","母题与事实口径","—","全部");
+  add("D30","—","复盘 + 待确认项回收","缺口一次性补齐","正式","全部");
+
+  return {goal,brand,aud,scene,motifTxt,redlines,period,mode,L,facts,scan,gaps,proof,positioning,
+          oneRedline,risk,signal,conn,expert,skillChain,degrade,cal};
+}
+
+function table(headers,rows){
+  return `<table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${
+    rows.map(r=>`<tr>${r.map(c=>`<td class="wrapcell">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function render(d){
+  const sig={green:["s-green","绿 · 唯一候选，直接执行"],yellow:["s-yellow","黄 · 多候选或需授权，按裁决序取默认并标注"],red:["s-red","红 · 触碰红线，停下确认"]}[d.signal];
+  let h=`<span class="signal ${sig[0]}"><i></i>${sig[1]}</span>`;
+  if(d.risk) h+=`<div class="flag"><strong>红线自检命中：</strong>${esc(d.scan.join("、"))}。这些表述不写入任何交付物，已列入待确认项；请客户提供书面依据后再开工。</div>`;
+  h+=`<div class="tabs"><button class="on" onclick="tab('v')">排版预览</button><button onclick="tab('m')">Markdown 源码</button></div>`;
+  h+=`<div id="v">`;
+  h+=`<div class="block"><h2>1 · 策略一页纸</h2>
+    <div class="lead">${esc(d.positioning)}</div>
+    <p><span class="pill">品牌</span> ${esc(d.brand)}　<span class="pill">周期</span> ${esc(d.period)}　<span class="pill">形态</span> ${esc({formal:"正式交付优先",share:"对外传播优先",both:"两者都要"}[d.mode])}</p>
+    <h3>三类证据</h3>
+    ${table(["类型","结论","来源 / 待确认编号"],[
+      ["客群证据",d.aud?"客群已描述，需补其行为与卡点证据":"待确认","Q 见 §4"],
+      ["竞争证据","只列可核验的公开表达","Q 见 §4"],
+      ["自身证据",d.facts.length?esc(d.facts.slice(0,3).join("；")):"待确认（无带出处事实）","F 表 / Q 见 §4"]])}
+    <h3>一条红线</h3><p>${esc(d.oneRedline)}</p>
+    <h3>母题与语气表</h3>
+    <p><strong>母题：</strong>${esc(d.motifTxt)}</p>
+    ${table(["档","句式","禁用"],[["正式","判断句 + 数据支撑","感叹号、网络语、承诺性表述"],["传播","短句 + 具体细节","空泛形容、夸张比喻"],["私域","克制、信息优先","营销腔、催促话术"]])}
+    <h3>已知事实表（F）</h3>
+    ${d.facts.length?table(["编号","事实 / 出处"],d.facts.map((f,i)=>["F-"+String(i+1).padStart(2,"0"),esc(f)])):"<p>暂无带出处的已知事实。</p>"}
+  </div>`;
+  h+=`<div class="block"><h2>2 · 装配决策表</h2>
+    ${table(["槽","命中","裁决依据","降级标注"],[
+      ["连接器",esc(d.conn),"顺序不可倒；已连优先","—"],
+      ["专家",esc(d.expert),"单技能可闭环则不启专家","—"],
+      ["技能链",esc(d.skillChain),"能直出不做中间格式",esc(d.degrade.join("；"))]])}
+    <h3>输入契约</h3>
+    ${d.L.length?table(["线","输入契约","默认交付"],d.L.map(x=>[LINES[x],LINE_IO[x],LINE_FMT[x]])):"<p>未勾选能力线。</p>"}
+    <h3>裁决序</h3><ul>
+      <li>四线红线优先，非四线扩散不主动接</li><li>顺序不可倒：连接器 → 专家 → 技能</li>
+      <li>已装 &gt; 待装、已连 &gt; 待授权、本地 &gt; 云端（除非明确要协同/分享）</li>
+      <li>正式交付优先原生格式，传播优先单文件 HTML</li><li>能直出不做中间格式</li></ul>
+  </div>`;
+  h+=`<div class="block"><h2>3 · ${esc(d.period)} 内容日历</h2>
+    ${table(["编号","日","线","形态","主题 / 选题","母题","语气","依赖","验收"],
+      d.cal.map(c=>[c.id,c.day,c.line,c.form,esc(c.theme),esc(d.motifTxt),c.tone,c.dep,"待验"]))}
+    <p class="note">分流规则：正式交付优先原生格式，传播优先单文件；同一母题跨线复用，不重复生产。验收逐项过 SKILL.md §5 六条清单。</p>
+  </div>`;
+  h+=`<div class="block"><h2>4 · 待确认项清单</h2>
+    ${d.gaps.length?table(["编号","缺口","影响哪几线","责任方","需补材料","补齐前处置"],
+      d.gaps.map((g,i)=>["Q-"+String(i+1).padStart(2,"0"),esc(g.g),g.impact,"客户品牌部","书面材料 / 盖章数据表",esc(g.handling)])):"<p>无缺口。</p>"}
+    <p class="note">「待确认」是正式输出，不是失败。护栏缺口没有降级路径。</p>
+  </div></div>`;
+  h+=`<textarea class="mdbox" id="m" readonly></textarea>`;
+  h+=`<div class="actions"><button onclick="copyMd()">复制 Markdown</button><button onclick="downloadMd()">下载 .md</button></div>`;
+  $("out").innerHTML=h;
+  $("m").value=toMd(d);
+  $("status").textContent=`${d.brand} · ${d.L.length} 条线 · ${d.gaps.length} 项待确认`;
+}
+function tab(t){
+  $("v").style.display=t==="v"?"block":"none";
+  $("m").style.display=t==="m"?"block":"none";
+  document.querySelectorAll(".tabs button").forEach((b,i)=>b.classList.toggle("on",(i===0)===(t==="v")));
+}
+function toMd(d){
+  const L=[];
+  L.push(`# 策略一页纸 · ${d.brand}`,``,`> ${d.period} ｜ 形态：${{formal:"正式交付优先",share:"对外传播优先",both:"两者都要"}[d.mode]} ｜ 信号：${d.signal}`,``);
+  L.push(`## 1. 定位句`,``,d.positioning,``);
+  L.push(`## 2. 三类证据`,``,`| 类型 | 结论 | 来源 |`,`|---|---|---|`,
+    `| 客群证据 | ${d.aud?"客群已描述，需补行为与卡点证据":"待确认"} | Q 见 §4 |`,
+    `| 竞争证据 | 只列可核验的公开表达 | Q 见 §4 |`,
+    `| 自身证据 | ${d.facts.length?d.facts.slice(0,3).join("；"):"待确认"} | F 表 |`,``);
+  L.push(`## 3. 一条红线`,``,d.oneRedline,``);
+  L.push(`## 4. 母题与语气`,``,`- 母题：${d.motifTxt}`,`- 正式：判断句 + 数据支撑；禁感叹号、网络语、承诺性表述`,
+    `- 传播：短句 + 具体细节；禁空泛形容、夸张比喻`,`- 私域：克制、信息优先；禁营销腔、催促话术`,``);
+  L.push(`### 已知事实（F）`,``,...(d.facts.length?d.facts.map((f,i)=>`- F-${String(i+1).padStart(2,"0")} ${f}`):["- 暂无"]),``);
+  L.push(`## 5. 装配决策`,``,`| 槽 | 命中 |`,`|---|---|`,`| 连接器 | ${d.conn} |`,`| 专家 | ${d.expert} |`,`| 技能链 | ${d.skillChain} |`,``,
+    `降级标注：${d.degrade.join("；")}`,``);
+  if(d.L.length){L.push(`### 输入契约`,``,`| 线 | 输入 | 默认交付 |`,`|---|---|---|`,...d.L.map(x=>`| ${LINES[x]} | ${LINE_IO[x]} | ${LINE_FMT[x]} |`),``);}
+  L.push(`## 6. ${d.period} 内容日历`,``,`| 编号 | 日 | 线 | 形态 | 主题 | 语气 | 依赖 |`,`|---|---|---|---|---|---|---|`,
+    ...d.cal.map(c=>`| ${c.id} | ${c.day} | ${c.line} | ${c.form} | ${c.theme} | ${c.tone} | ${c.dep} |`),``);
+  L.push(`## 7. 待确认项`,``,`| 编号 | 缺口 | 影响 | 补齐前处置 |`,`|---|---|---|---|`,
+    ...(d.gaps.length?d.gaps.map((g,i)=>`| Q-${String(i+1).padStart(2,"0")} | ${g.g} | ${g.impact} | ${g.handling} |`):["| — | 无 | — | — |"]),``);
+  L.push(`---`,`验收：事实护栏 / 母题一致 / 语气一致 / 格式原生 / 装配可追溯 / 红线未触碰`,`生成：Brandkit workbench（本地计算）`);
+  return L.join("\n");
+}
+function generate(){
+  const d=build();
+  if(!val("goal")&&lines().length===0){$("out").innerHTML=`<div class="empty">至少填写业务目标或勾选一条能力线。</div>`;$("status").textContent="等待输入";return;}
+  render(d);
+}
+function copyMd(){const t=$("m");if(!t)return;t.select();document.execCommand("copy");}
+function downloadMd(){
+  const d=build(),blob=new Blob([toMd(d)],{type:"text/markdown;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=(d.brand==="本项目"?"brandkit":d.brand)+"-策略与内容装配.md";a.click();URL.revokeObjectURL(a.href);
+}
+function clearAll(){
+  document.querySelectorAll("input[type=text],textarea").forEach(x=>x.value="");
+  document.querySelectorAll('input[type=checkbox]').forEach(x=>x.checked=false);
+  $("mode").value="formal";$("period").value="30 天";
+  $("out").innerHTML=`<div class="empty">填好左侧 Brief，点「生成装配结果」。<br>策略一页纸、装配决策、内容日历与待确认项将在此展开。</div>`;$("status").textContent="等待输入";
+}
+</script>
+</body>
+</html>
