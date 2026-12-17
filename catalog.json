@@ -1,0 +1,49 @@
+{
+  "$schema": "brandkit/catalog.schema/v1",
+  "description": "可插拔三槽与四线适配器契约。把槽位换成任意工具集即可运行；不含任何客户资产或私有数据。",
+  "version": "1.0.0",
+  "capability_lines": [
+    { "id": "L1", "name": "公众号", "input": ["定位句", "母题", "传播语气", "选题", "事实表"], "default_format": "成文排版 HTML + 封面" },
+    { "id": "L2", "name": "短视频", "input": ["定位句", "母题", "时长", "分镜数量", "画面禁区"], "default_format": "分镜表 + 成片" },
+    { "id": "L3", "name": "PPT", "input": ["策略一页纸", "汇报场景", "受众", "页数上限"], "default_format": "正式 .pptx / 传播单文件 HTML" },
+    { "id": "L4", "name": "视觉KV", "input": ["母题", "视觉约束", "场景清单", "禁区"], "default_format": "Logo / VI / 主视觉 / 海报" }
+  ],
+  "slots": {
+    "connector": {
+      "max": 1,
+      "rule": "需外部账号/系统/授权/实时数据时启用；已连优先，多源才加",
+      "criteria": ["external_account", "external_system", "authorization", "realtime_data"],
+      "fallback": "已连同源或本地文件替代并标注"
+    },
+    "expert": {
+      "max": 1,
+      "rule": "需专业判断、方法论、行业 know-how、多角色协同；单技能可闭环则不启",
+      "criteria": ["professional_judgement", "methodology", "industry_knowhow", "multi_role"],
+      "fallback": "技能内方法论兜底"
+    },
+    "skill": {
+      "max": null,
+      "rule": "确定性流程、固定输入输出、可复用；可串联，每步须有明确输入输出",
+      "criteria": ["deterministic", "fixed_io", "reusable"],
+      "fallback": "需未配 KEY 退前一档；全槽未命中回报缺口"
+    }
+  },
+  "adapters": {
+    "L1": { "compose": null, "layout": null, "cover": null },
+    "L2": { "storyboard": null, "generate": null, "edit": null, "subtitle": null },
+    "L3": { "formal": null, "shareable": null },
+    "L4": { "vi": null, "logo": null, "poster": null }
+  },
+  "arbitration_order": [
+    "四线红线优先，非四线扩散不主动接",
+    "顺序不可倒：连接器 → 专家 → 技能",
+    "已装>待装、已连>待授权、本地>云端（除非明确要协同/分享）",
+    "正式交付优先原生格式，传播优先单文件 HTML",
+    "能直出不做中间格式"
+  ],
+  "signals": {
+    "green": "唯一能力线 + 唯一候选，直接执行",
+    "yellow": "多候选或需授权，按裁决序取默认并标注所选",
+    "red": "触碰红线（自拟价格/面积/定义、虚构品牌名、非四线扩散），停下确认"
+  }
+}
