@@ -1,0 +1,22 @@
+{
+  "$schema": "brandkit/catalog.schema/v1",
+  "description": "示例适配器配置：把 catalog.json 的空槽填成某一套实际工具集。可整个替换，不影响 SKILL.md 规则层。",
+  "extends": "catalog.json",
+  "profile": "example-workbuddy",
+  "adapters": {
+    "L1": { "compose": "gzh-design", "layout": "gzh-design", "cover": "guizang-social-card-skill" },
+    "L2": { "storyboard": "ai-video-editing-assistant", "generate": "workrally1", "edit": "video-mix-edit / qiaomu-cut", "subtitle": "ai-video-editing-assistant" },
+    "L3": { "formal": "workbuddy-pptx", "shareable": "frontend-slides", "motion": "NanoBanana-PPT-Skills (需 GEMINI_API_KEY，未配则退前一档)" },
+    "L4": { "vi": "brand-identity", "logo": "logo-design", "poster": "gc-minimal-zine-poster-v0-3", "ip_logo": "ip-as-logo" }
+  },
+  "preflight": [
+    "前端页面先过 baseline-ui / improve-ui 军规约束（禁 AI 味：紫渐变、发光、乱间距）",
+    "正式交付优先原生格式，传播优先单文件 HTML",
+    "未配置 KEY 或需授权的连接器按裁决序降级并标注"
+  ],
+  "combo_patterns": {
+    "一文三发": ["L1", "L4"],
+    "品牌全案": ["L4", "L1", "L3", "L2"],
+    "正式交付vs传播": ["L3"]
+  }
+}
