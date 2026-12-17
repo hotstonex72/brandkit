@@ -16,7 +16,7 @@
 ## 安装（Agent Skills 标准）
 
 ```bash
-npx skills add <owner>/brandkit
+npx skills add hotstonex72/brandkit
 ```
 或把整个 `brandkit/` 目录复制到你的 skills 目录（`.claude/skills/`、`.agents/skills/` 等，取决于 harness）。`SKILL.md` 的 frontmatter 提供 `name` / `description`，符合开放 Agent Skills 格式，跨 26+ harness 可用。
 
